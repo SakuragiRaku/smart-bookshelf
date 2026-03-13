@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>賢くなる本棚 | AI読書記録+おすすめ</title>
+  <meta name="description" content="読んだ本を記録すると、AIが傾向を分析しておすすめの本を提案。記録するほど精度が上がる読書管理アプリ。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- ヘッダー -->
+    <header class="header">
+      <div class="header-left">
+        <span class="logo">📚</span>
+        <h1 class="app-title">賢くなる本棚</h1>
+      </div>
+      <nav class="header-nav">
+        <button class="nav-btn active" data-view="shelf" id="nav-shelf">本棚</button>
+        <button class="nav-btn" data-view="recommend" id="nav-recommend">🤖 AI</button>
+        <button class="nav-btn" data-view="stats" id="nav-stats">📊</button>
+        <button class="nav-btn" data-view="settings" id="nav-settings">⚙️</button>
+      </nav>
+    </header>
+
+    <!-- 本棚画面 -->
+    <main class="view active" id="view-shelf">
+      <div class="status-tabs">
+        <button class="status-tab active" data-status="all">すべて</button>
+        <button class="status-tab" data-status="reading">読書中</button>
+        <button class="status-tab" data-status="done">読了</button>
+        <button class="status-tab" data-status="want">読みたい</button>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" class="search-input" id="search-input" placeholder="🔍 タイトル・著者で検索..." />
+      </div>
+
+      <div class="book-grid" id="book-grid"></div>
+
+      <button class="fab" id="add-book-btn" title="本を追加">+</button>
+    </main>
+
+    <!-- AIおすすめ画面 -->
+    <main class="view" id="view-recommend">
+      <div class="rec-container">
+        <div class="rec-header">
+          <h2>🤖 AIおすすめ</h2>
+          <p class="rec-desc">読書記録を元にAIが分析しておすすめの本を提案します。<br>記録が増えるほど精度が上がります。</p>
+        </div>
+        <button class="btn-primary full" id="get-recommendations">✨ おすすめを生成</button>
+        <div class="rec-count" id="rec-count"></div>
+        <div class="rec-list" id="rec-list"></div>
+        <div class="rec-loading hidden" id="rec-loading">
+          <div class="spinner"></div>
+          <p>AIが読書傾向を分析中...</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- 統計画面 -->
+    <main class="view" id="view-stats">
+      <div class="stats-container">
+        <h2 class="page-title">📊 読書統計</h2>
+        <div class="stats-cards">
+          <div class="stat-card"><span class="stat-value" id="stat-total">0</span><span class="stat-label">登録数</span></div>
+          <div class="stat-card"><span class="stat-value" id="stat-done">0</span><span class="stat-label">読了</span></div>
+          <div class="stat-card"><span class="stat-value" id="stat-reading">0</span><span class="stat-label">読書中</span></div>
+          <div class="stat-card"><span class="stat-value" id="stat-avg-rating">-</span><span class="stat-label">平均評価</span></div>
+        </div>
+        <div class="chart-section">
+          <h3>月別 読了冊数</h3>
+          <canvas id="monthly-chart" width="600" height="200"></canvas>
+        </div>
+        <div class="chart-section">
+          <h3>ジャンル分布</h3>
+          <canvas id="genre-chart" width="300" height="300"></canvas>
+        </div>
+        <div class="goal-section">
+          <h3>📎 年間目標</h3>
+          <div class="goal-row">
+            <label>目標冊数</label>
+            <input type="number" class="goal-input" id="goal-input" min="1" max="365" value="24" />
+          </div>
+          <div class="goal-progress">
+            <div class="goal-bar"><div class="goal-fill" id="goal-fill"></div></div>
+            <span class="goal-text" id="goal-text">0 / 24冊</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 設定画面 -->
+    <main class="view" id="view-settings">
+      <h2 class="page-title">⚙️ 設定</h2>
+      <div class="setting-group">
+        <h3>🔑 Gemini APIキー</h3>
+        <p class="setting-desc">おすすめ生成にGemini APIを使用します。</p>
+        <div class="api-key-row">
+          <input type="password" class="input" id="api-key-input" placeholder="APIキーを入力..." />
+          <button class="btn-primary" id="save-api-key">保存</button>
+        </div>
+        <a class="api-link" href="https://aistudio.google.com/apikey" target="_blank">→ Google AI Studioでキーを取得</a>
+        <div class="api-status" id="api-status"></div>
+      </div>
+    </main>
+
+    <!-- 本の追加/編集モーダル -->
+    <div class="modal-overlay hidden" id="book-modal">
+      <div class="modal">
+        <h2 id="modal-title">📖 本を登録</h2>
+        <input type="text" class="input" id="book-title" placeholder="タイトル" />
+        <input type="text" class="input" id="book-author" placeholder="著者" />
+        <select class="input select" id="book-genre">
+          <option value="">ジャンルを選択</option>
+          <option value="小説">小説</option>
+          <option value="ビジネス">ビジネス</option>
+          <option value="自己啓発">自己啓発</option>
+          <option value="技術">技術・IT</option>
+          <option value="科学">科学</option>
+          <option value="歴史">歴史</option>
+          <option value="哲学">哲学</option>
+          <option value="エッセイ">エッセイ</option>
+          <option value="漫画">漫画</option>
+          <option value="その他">その他</option>
+        </select>
+        <select class="input select" id="book-status">
+          <option value="want">📌 読みたい</option>
+          <option value="reading">📖 読書中</option>
+          <option value="done">✅ 読了</option>
+        </select>
+        <div class="rating-input" id="rating-input">
+          <span class="rating-label">評価:</span>
+          <div class="stars" id="stars">
+            <span class="star" data-value="1">★</span>
+            <span class="star" data-value="2">★</span>
+            <span class="star" data-value="3">★</span>
+            <span class="star" data-value="4">★</span>
+            <span class="star" data-value="5">★</span>
+          </div>
+        </div>
+        <textarea class="textarea" id="book-memo" placeholder="感想メモ..."></textarea>
+        <div class="modal-actions">
+          <button class="btn-secondary" id="modal-cancel">キャンセル</button>
+          <button class="btn-primary" id="modal-save">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="ai-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
