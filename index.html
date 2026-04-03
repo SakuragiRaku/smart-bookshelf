@@ -9,10 +9,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <div class="app" id="app">
+<body data-theme="dark">
+  <div class="app-container" id="app">
     <!-- ヘッダー -->
-    <header class="header">
+    <header class="app-header">
       <div class="header-left">
         <span class="logo">📚</span>
         <h1 class="app-title">賢くなる本棚</h1>
@@ -22,6 +22,7 @@
         <button class="nav-btn" data-view="recommend" id="nav-recommend">🤖 AI</button>
         <button class="nav-btn" data-view="stats" id="nav-stats">📊</button>
         <button class="nav-btn" data-view="settings" id="nav-settings">⚙️</button>
+        <button class="nav-btn" id="theme-btn" title="テーマ切替">🌙</button>
       </nav>
     </header>
 
